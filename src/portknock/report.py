@@ -24,7 +24,8 @@ class ConsoleReporter:
 
     def host_started(self, target: str) -> None:
         print(self.SEPARATOR)
-        print(f"{self.paint('[*]', Color.BLUE)} Target: {self.paint(target, Color.BOLD)}")
+        marker = self.paint("[*]", Color.BLUE)
+        print(f"{marker} Target: {self.paint(target, Color.BOLD)}")
 
     def port_state(self, port: int, label: str, state: PortState) -> None:
         print(f"    [-] Port {port} {label} knock: {self._state(state)}")
@@ -40,16 +41,30 @@ class ConsoleReporter:
 
     def verdict(self, result: HostResult, backdoor_port: int) -> None:
         if result.verdict is Verdict.INFECTED:
-            print(self.paint(f"    [!!!] INFECTED: port {backdoor_port} only opened "
-                             "AFTER the secret knock.", Color.RED))
+            print(
+                self.paint(
+                    f"    [!!!] INFECTED: port {backdoor_port} only opened "
+                    "AFTER the secret knock.",
+                    Color.RED,
+                )
+            )
             print(self.paint("          Port-knocking backdoor confirmed.", Color.RED))
         elif result.verdict is Verdict.SUSPICIOUS:
-            print(self.paint(f"    [?] Port {backdoor_port} was already open before "
-                             "the knock.", Color.YELLOW))
-            print(self.paint("        Might be a legitimate service - investigate "
-                             "manually.", Color.YELLOW))
+            print(
+                self.paint(
+                    f"    [?] Port {backdoor_port} was already open before the knock.",
+                    Color.YELLOW,
+                )
+            )
+            print(
+                self.paint(
+                    "        Might be a legitimate service - investigate manually.",
+                    Color.YELLOW,
+                )
+            )
         else:
-            print(self.paint("    [OK] No sign of the backdoor on this host.", Color.GREEN))
+            message = "    [OK] No sign of the backdoor on this host."
+            print(self.paint(message, Color.GREEN))
 
     def finished(self) -> None:
         print(self.SEPARATOR)

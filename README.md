@@ -53,3 +53,16 @@ sudo .venv/bin/python main.py 192.168.0.10 -k 13,37,30000,3000 -b 1337 -d 1000
 | `--no-color`            | disable coloured output            |                      |
 
 Give either `target` or `-f`, not both.
+
+## Development
+
+Dev tools ([pytest](https://docs.pytest.org/) for tests, [ruff](https://docs.astral.sh/ruff/) for linting/formatting,
+[mypy](https://mypy.readthedocs.io/) for type checking) are in the `dev`
+dependency group, installed by `uv sync`. Their settings live in `pyproject.toml`.
+
+```bash
+uv run ruff check .          # lint  (add --fix to apply safe fixes)
+uv run ruff format .         # format
+uv run mypy                  # type check (strict)
+uv run pytest                # tests (no root or hping3 needed: both are faked)
+```

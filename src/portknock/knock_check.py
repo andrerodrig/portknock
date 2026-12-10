@@ -24,33 +24,19 @@ Design:
 
 from __future__ import annotations
 
-import argparse
-import os
 import shutil
 import subprocess
-import sys
-import time
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
-from pathlib import Path
-from typing import Iterable, Protocol
-
-from portknock.config import (
-    DEFAULT_BACKDOOR_PORT,
-    DEFAULT_DELAY_MS,
-    DEFAULT_KNOCK_SEQUENCE,
-    KnockConfig
-)
-
-from portknock.colors import Color, Painter
+from typing import Protocol
 
 
 # --------------------------------------------------------------------------- #
 # Domain model
 # --------------------------------------------------------------------------- #
 class PortState(Enum):
-    OPEN = "open"          # SYN/ACK
-    CLOSED = "closed"      # RST/ACK
+    OPEN = "open"  # SYN/ACK
+    CLOSED = "closed"  # RST/ACK
     FILTERED = "filtered"  # no answer
 
 
@@ -102,8 +88,14 @@ class Hping3Prober:
 
     def probe(self, target: str, port: int) -> PortState:
         cmd = [
-            self.BINARY, "-S", "-c", "1", "-p", str(port), "-w", str(self.timeout_ms), "-n", target
-        ]
+            self.BINARY,
+            "-S",  # SYN flag
+            "-c", "1",  # one packet
+            "-p", str(port),
+            "-w", str(self.timeout_ms),
+            "-n",  # numeric output, no DNS
+            target,
+        ]  # fmt: skip
         result = subprocess.run(cmd, capture_output=True, text=True)
         output = result.stdout + result.stderr
 

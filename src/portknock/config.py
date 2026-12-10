@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-
 DEFAULT_KNOCK_SEQUENCE = (13, 37, 30000, 3000)
 DEFAULT_BACKDOOR_PORT = 1337
 DEFAULT_DELAY_MS = 1000

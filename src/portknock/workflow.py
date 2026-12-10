@@ -9,8 +9,9 @@ from portknock.report import ConsoleReporter
 
 
 class BackdoorDetector:
-    def __init__(self, config: KnockConfig, prober: PortProber,
-                 reporter: ConsoleReporter) -> None:
+    def __init__(
+        self, config: KnockConfig, prober: PortProber, reporter: ConsoleReporter
+    ) -> None:
         self.config = config
         self.prober = prober
         self.reporter = reporter
