@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-import main
+from portknock import cli
 from portknock.knock_check import Hping3Prober, PortState
 
 # --------------------------------------------------------------------------- #
@@ -24,7 +24,7 @@ from portknock.knock_check import Hping3Prober, PortState
     ],
 )
 def test_parse_port_list(value: str, expected: tuple[int, ...]) -> None:
-    assert main.parse_port_list(value) == expected
+    assert cli.parse_port_list(value) == expected
 
 
 @pytest.mark.parametrize(
@@ -41,12 +41,12 @@ def test_parse_port_list(value: str, expected: tuple[int, ...]) -> None:
 )
 def test_parse_port_list_rejects(value: str, message: str) -> None:
     with pytest.raises(argparse.ArgumentTypeError, match=message):
-        main.parse_port_list(value)
+        cli.parse_port_list(value)
 
 
 def test_parse_port_list_chains_the_value_error() -> None:
     with pytest.raises(argparse.ArgumentTypeError) as info:
-        main.parse_port_list("x")
+        cli.parse_port_list("x")
     assert isinstance(info.value.__cause__, ValueError)
 
 
@@ -56,7 +56,7 @@ def test_parse_port_list_chains_the_value_error() -> None:
 
 
 def test_parser_defaults() -> None:
-    args = main.build_parser().parse_args(["10.0.0.1"])
+    args = cli.build_parser().parse_args(["10.0.0.1"])
     assert args.target == "10.0.0.1"
     assert args.file is None
     assert args.knock == (13, 37, 30000, 3000)
@@ -66,7 +66,7 @@ def test_parser_defaults() -> None:
 
 
 def test_parser_options() -> None:
-    args = main.build_parser().parse_args(
+    args = cli.build_parser().parse_args(
         ["-f", "ips.txt", "-k", "1,2", "-b", "22", "-d", "5", "--no-color"]
     )
     assert args.target is None
@@ -85,7 +85,7 @@ def test_parser_options() -> None:
 )
 def test_parser_rejects(argv: list[str]) -> None:
     with pytest.raises(SystemExit) as info:
-        main.build_parser().parse_args(argv)
+        cli.build_parser().parse_args(argv)
     assert info.value.code == 2
 
 
@@ -97,7 +97,7 @@ def test_parser_rejects(argv: list[str]) -> None:
 def test_read_targets_skips_blanks_and_comments(tmp_path: Path) -> None:
     path = tmp_path / "ips.txt"
     path.write_text("# lab hosts\n10.0.0.1\n\n  10.0.0.2  \n   \n#10.0.0.3\n")
-    assert list(main.read_targets(path)) == ["10.0.0.1", "10.0.0.2"]
+    assert list(cli.read_targets(path)) == ["10.0.0.1", "10.0.0.2"]
 
 
 # --------------------------------------------------------------------------- #
@@ -127,8 +127,8 @@ def run_main(monkeypatch: pytest.MonkeyPatch, no_sleep: list[float]) -> RunMain:
         monkeypatch.setattr(os, "geteuid", lambda: 0)
         monkeypatch.setattr(Hping3Prober, "is_available", classmethod(lambda cls: True))
         monkeypatch.setattr(Hping3Prober, "probe", probe)
-        monkeypatch.setattr("sys.argv", ["main.py", *argv])
-        return main.main()
+        monkeypatch.setattr("sys.argv", ["portknock", *argv])
+        return cli.main()
 
     return run
 
@@ -173,8 +173,8 @@ def test_main_requires_root(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(os, "geteuid", lambda: 1000)
-    monkeypatch.setattr("sys.argv", ["main.py", "10.0.0.1"])
-    assert main.main() == 1
+    monkeypatch.setattr("sys.argv", ["portknock", "10.0.0.1"])
+    assert cli.main() == 1
     assert "needs root" in capsys.readouterr().err
 
 
@@ -183,8 +183,8 @@ def test_main_requires_hping3(
 ) -> None:
     monkeypatch.setattr(os, "geteuid", lambda: 0)
     monkeypatch.setattr(Hping3Prober, "is_available", classmethod(lambda cls: False))
-    monkeypatch.setattr("sys.argv", ["main.py", "10.0.0.1"])
-    assert main.main() == 1
+    monkeypatch.setattr("sys.argv", ["portknock", "10.0.0.1"])
+    assert cli.main() == 1
     assert "hping3 not found" in capsys.readouterr().err
 
 
@@ -197,9 +197,9 @@ def test_main_ctrl_c(
     monkeypatch.setattr(os, "geteuid", lambda: 0)
     monkeypatch.setattr(Hping3Prober, "is_available", classmethod(lambda cls: True))
     monkeypatch.setattr(Hping3Prober, "probe", interrupt)
-    monkeypatch.setattr("sys.argv", ["main.py", "10.0.0.1"])
+    monkeypatch.setattr("sys.argv", ["portknock", "10.0.0.1"])
 
-    assert main.main() == 130
+    assert cli.main() == 130
     captured = capsys.readouterr()
     assert "Interrupted by user" in captured.err
     assert captured.out.endswith("=" * 62 + "\n")  # closing separator still printed

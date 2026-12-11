@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
-portknock = "portknock:main"
+portknock = "portknock.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
@@ -45,19 +45,18 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["portknock", "main"]
+known-first-party = ["portknock"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]  # assert is how pytest works
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src", "main.py", "tests"]
+files = ["src", "tests"]
 strict = true
 warn_unreachable = true
 pretty = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]  # main.py lives at the project root
 addopts = "-ra --strict-markers"

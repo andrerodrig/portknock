@@ -34,13 +34,16 @@ uv sync                # or: python -m venv .venv && .venv/bin/pip install -e .
 
 ```bash
 # single host
-sudo .venv/bin/python main.py 192.168.0.10
+sudo .venv/bin/portknock 192.168.0.10
 
 # several hosts from a file (one IP per line, # for comments)
-sudo .venv/bin/python main.py -f local-net-ips.txt
+sudo .venv/bin/portknock -f local-net-ips.txt
 
 # custom knock sequence, backdoor port and delay between knocks (ms)
-sudo .venv/bin/python main.py 192.168.0.10 -k 13,37,30000,3000 -b 1337 -d 1000
+sudo .venv/bin/portknock 192.168.0.10 -k 13,37,30000,3000 -b 1337 -d 1000
+
+# same thing as a module
+sudo .venv/bin/python -m portknock 192.168.0.10
 ```
 
 | Option                  | Description                        | Default              |
