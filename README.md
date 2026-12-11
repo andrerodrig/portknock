@@ -1,5 +1,7 @@
 # portknock
 
+![portknock-img](/assets/neon-knocking-door.png)
+
 Detects a port-knocking backdoor on one or more hosts.
 
 The tool probes the backdoor port, sends the secret knock sequence with
